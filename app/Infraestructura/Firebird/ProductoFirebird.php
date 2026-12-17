@@ -17,8 +17,10 @@ final class ProductoFirebird implements ProductoRepositorio
         $parametros = [$almacen];
 
         foreach ($palabras as $palabra) {
-            // CONTAINING no distingue mayúsculas.
-            $sql .= ' AND (DETALLE CONTAINING ? OR PRODUCTO CONTAINING ?)';
+            // CONTAINING no distingue mayúsculas. El CAST evita que Firebird tome el largo del
+            // parámetro de PRODUCTO (VARCHAR 18) y falle con textos más largos.
+            $sql .= ' AND (DETALLE CONTAINING CAST(? AS VARCHAR(250)) OR PRODUCTO CONTAINING CAST(? AS VARCHAR(250)))';
+            $palabra = mb_substr($palabra, 0, 250);
             $parametros[] = $palabra;
             $parametros[] = $palabra;
         }
@@ -29,7 +31,9 @@ final class ProductoFirebird implements ProductoRepositorio
 
     public function porCuenta(string $cuenta): ?array
     {
-        $sql = 'SELECT '.self::COLUMNAS.' FROM CUENTAS WHERE LINK = ?';
+        // Solo productos: cuentas cuyo padre es un almacén (hijo de 208). Así no acepta 20801.
+        $sql = 'SELECT '.self::COLUMNAS.' FROM CUENTAS WHERE LINK = ?'
+            ." AND ULINK IN (SELECT A.LINK FROM CUENTAS A WHERE A.ULINK = '208')";
 
         // Dentro de una transacción, bloquea la fila hasta el COMMIT o ROLLBACK.
         if ($this->conexion->enTransaccion()) {
