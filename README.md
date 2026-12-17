@@ -1,74 +1,17 @@
 # Inventario Market Campo Verde
 
-Sistema web de inventario que trabaja sobre la misma base de datos Firebird del sistema de escritorio que el cliente ya usa.
+Sistema web de inventario que trabaja sobre la base Firebird del sistema de escritorio de Market Campo Verde. Permite entrar con el mismo usuario y clave del sistema anterior, registrar entradas y salidas, trasladar productos entre almacenes y consultar un reporte de movimientos, generando registros compatibles con los del sistema anterior.
 
-Examen final de Arquitectura de Software, UNAS-FIIS, diciembre de 2026.
+Examen final de Arquitectura de Software, UNAS-FIIS.
 
-> **Estado:** en desarrollo. La base común está terminada y probada; los módulos se están integrando. El detalle está en [Avance](#avance).
+## Requisitos
 
-## Qué resuelve
-
-| Requisito del cliente | Solución |
-|---|---|
-| **a)** Usar el mismo usuario y clave del sistema anterior, con roles | Login contra la tabla `FBUSERSV4` con el cifrado original. `ADMIN` accede a todo; `ALMACEN`, a ajuste de stock, traslados y almacenes |
-| **b)** Registrar entradas y salidas desde celular o tablet | Pantallas web adaptables |
-| **c)** Transferir productos entre almacenes | Traslados guardados en una sola transacción |
-| **d)** Registros compatibles con el sistema anterior | Se escriben en la misma tabla `REGISTRO`, con el mismo formato |
-
-## Arquitectura
-
-Monolito por capas, con MVC en la capa web y el patrón Repositorio para los datos.
-
-```
-Presentación      Vistas, controladores y middleware
-      ↓
-Aplicación        Servicios: cada operación y su transacción
-      ↓
-Dominio           Cifrado y armado de registros, en PHP puro
-
-Contratos         Interfaces para pedir y guardar datos
-      ↑
-Infraestructura   Repositorios: Firebird (real) o Memoria (pruebas)
-```
-
-- **Por qué por capas:** separa pantallas, reglas y datos con un solo despliegue, y permite probar las reglas sin base de datos.
-- **Por qué no microservicios:** un traslado debe guardarse completo o no guardarse, y eso es más simple y seguro en un solo proceso.
-- **Por qué seguir con Laravel:** cubre lo que pide el cliente. Para aligerarlo, no usa Eloquent, migraciones, colas ni compilación con Node.
-
-La comparación completa con MVC, MVP y microservicios está en la sección 3 de [REPARTO.md](REPARTO.md).
-
-## Avance
-
-**Hecho:**
-
-- [x] Análisis del enunciado, de los formularios y de los registros del sistema anterior
-- [x] Elección y justificación de la arquitectura
-- [x] Estructura por capas en Laravel 13 y contratos entre capas
-- [x] Repositorios en memoria con datos de prueba, que imitan el recálculo de stock de Firebird
-- [x] Especificación de los registros de entradas, salidas y traslados, columna por columna
-- [x] Scripts SQL para crear el usuario `ALMACEN` y un segundo almacén
-- [x] Pruebas de la base común
-- [x] Script `subir.php` para trabajar en paralelo sin conflictos
-
-**En desarrollo:**
-
-- [ ] Login, cifrado, roles y reporte de movimientos
-- [ ] Registro de entradas, salidas y traslados
-- [ ] Conexión y repositorios de Firebird
-- [ ] Pantallas para celular, tablet y computadora
-- [ ] Pruebas de cada módulo y documentos de entrega
-
-Mientras tanto, algunos archivos dicen `PROVISIONAL`: permiten avanzar en paralelo y se reemplazan al integrar cada módulo. Por ejemplo, las rutas de movimientos y traslados ya responden, pero todavía no guardan.
-
-## Qué se comprobó
-
-- La especificación da las mismas 5 filas que `salidas.xlsx` y `traslados.xlsx`, salvo `FECHADETALLE` y `UNIDADPRODUCTO`, que las calcula Firebird.
-- En una copia de la base real, un traslado entre los almacenes `20801` y `20802` actualizó el stock de ambos mediante el trigger existente.
-- El cifrado del sistema anterior es reversible en sus 79 caracteres.
+- PHP 8.3 o superior
+- Composer
+- Git
+- Solo para usar la base real: Firebird 3 y la extensión `pdo_firebird` activa en `php.ini`
 
 ## Instalación
-
-Requisitos: PHP 8.3 o superior, Composer y Git.
 
 ```bash
 git clone https://github.com/anyeloenrique74-hue/AS---Examen-Final---Arquitectura-de-Software.git inventario
@@ -79,45 +22,80 @@ php artisan key:generate
 php artisan serve
 ```
 
-Luego abre `http://localhost:8000`. Funciona con datos de prueba, sin instalar Firebird.
+Abrir `http://localhost:8000`. Por defecto usa datos de prueba en memoria (`INVENTARIO_DATOS=memoria`), sin Firebird. Para volver a los datos iniciales, borrar `storage/app/memoria.json`.
 
-**Usuarios de los datos de prueba** (se usarán al integrar el login):
+**Desde un celular de la misma red:** `php artisan serve --host=0.0.0.0` y entrar a `http://IP_DE_LA_PC:8000`.
 
-| Usuario | Clave | Rol |
-|---|---|---|
-| `ADMIN` | `admin1` | Acceso a todo |
-| `ALMACEN` | `almacen1` | Ajuste de stock, traslados y almacenes |
+### Con la base Firebird
 
-**Para usar la base real**, cuando esté integrado el módulo de Firebird: activar `pdo_firebird` en `php.ini`, poner `INVENTARIO_DATOS=firebird` y los datos de conexión en `.env`, y ejecutar los scripts de `database/firebird/` sobre una copia. La base no se incluye en el repositorio porque contiene datos reales.
+1. Trabajar sobre una **copia** de `STORE.FDB`.
+2. Ejecutar una sola vez los scripts de `database/firebird/` (ver `docs/BASE_DE_DATOS.md`).
+3. En `.env`:
 
-**Pruebas:**
+   ```
+   INVENTARIO_DATOS=firebird
+   FB_DSN="firebird:dbname=localhost:C:/ruta/copia.fdb;charset=UTF8"
+   FB_USUARIO=SYSDBA
+   FB_CLAVE=tu_clave
+   ```
+
+4. Comprobar con `php artisan inventario:verificar`.
+
+### Producción
+
+```bash
+composer install --no-dev --optimize-autoloader
+php artisan optimize
+```
+
+Con OPcache activo y `APP_DEBUG=false`. El puerto de Firebird no debe quedar abierto a internet.
+
+## Pruebas
 
 ```bash
 php artisan test
 ```
 
-## Estructura
+Comprueban el cifrado, el acceso por roles, el buscador, y que la salida y el traslado del examen generan filas iguales a `docs/legacy/salidas.json` y `docs/legacy/traslados.json`.
 
-```
-app/Contratos/          Interfaces de los repositorios
-app/Dominio/            Reglas de negocio en PHP puro
-app/Http/               Middleware y controladores
-app/Infraestructura/    Acceso a datos
-database/firebird/      Scripts SQL
-docs/legacy/            Material del sistema anterior entregado en el examen
-resources/views/        Pantallas
-routes/                 Un archivo de rutas por módulo
-tests/                  Pruebas automáticas
-```
+## Usuarios de prueba (modo memoria)
 
-## Equipo
+| Usuario | Clave | Rol | Acceso |
+|---|---|---|---|
+| `ADMIN` | `admin1` | `ADMIN` | Todo, incluido el reporte |
+| `ALMACEN` | `almacen1` | `ALMACEN` | Entradas y salidas, traslados y almacenes |
+| `VENDEDOR` | `vende123` | `VENDEDOR` | No puede entrar |
 
-| Integrante | Responsabilidad |
+Con Firebird se usan los usuarios reales de `FBUSERSV4`, con su misma clave.
+
+## Capturas
+
+Las capturas están en [`docs/capturas/`](docs/capturas/):
+
+| Pantalla | Archivo |
 |---|---|
-| Darikson (responsable principal) | Laravel: acceso, roles, consultas y reporte |
-| Geraldine | Laravel: entradas, salidas y traslados |
-| Andrea | Base de datos Firebird |
-| Nicol | Frontend |
-| Zahir | Pruebas, integración y entrega |
+| Login | `docs/capturas/login.png` |
+| Entradas y salidas | `docs/capturas/movimientos.png` |
+| Traslados | `docs/capturas/traslados.png` |
+| Almacenes | `docs/capturas/almacenes.png` |
+| Reporte de movimientos | `docs/capturas/reporte.png` |
+| Vista en celular | `docs/capturas/celular.png` |
+| Pruebas en verde | `docs/capturas/pruebas.png` |
 
-Las reglas de trabajo, los formatos de datos y las tareas de cada integrante están en [REPARTO.md](REPARTO.md).
+## Documentación
+
+- [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md): comparación de arquitecturas, decisión, consecuencias y despliegue.
+- [`docs/COMPARACION_REGISTROS.md`](docs/COMPARACION_REGISTROS.md): filas del sistema anterior frente a las de la web, columna por columna.
+- [`docs/BASE_DE_DATOS.md`](docs/BASE_DE_DATOS.md): tablas, triggers, instalación y scripts de Firebird.
+- [`docs/SUSTENTACION.md`](docs/SUSTENTACION.md): guion de la demostración y preguntas frecuentes.
+- [`REPARTO.md`](REPARTO.md): guía completa del equipo y reparto del trabajo.
+
+## Aporte de cada integrante
+
+| Integrante | Parte | Principales archivos |
+|---|---|---|
+| **Darikson** (responsable) | Acceso, roles, consultas y reporte | `CifradoLegacy`, `AccesoServicio`, `VerificarRol`, controladores de acceso, productos, almacenes y reporte |
+| **Geraldine** | Entradas, salidas y traslados | `ArmadorMovimiento`, `ArmadorTraslado`, `MovimientoServicio`, `TrasladoServicio` y sus controladores |
+| **Andrea** | Base de datos Firebird | Repositorios Firebird, `inventario:verificar`, scripts SQL, `docs/BASE_DE_DATOS.md` |
+| **Nicol** | Frontend | Plantilla, pantallas, buscador, CSS y JavaScript |
+| **Zahir** | Pruebas, integración y entrega | Pruebas en `tests/`, `README.md`, `ARQUITECTURA.md`, `COMPARACION_REGISTROS.md`, `SUSTENTACION.md` |
