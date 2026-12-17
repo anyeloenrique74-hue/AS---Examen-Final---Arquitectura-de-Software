@@ -49,7 +49,7 @@ Una sola clase arma cada tipo de documento (`ArmadorMovimiento`, `ArmadorTraslad
 Nadie desde la web. El trigger `RECALCULO_R_INSERTAR` suma `CANTIDAD` y `MONTO` de las filas del producto al insertar. Así el sistema anterior y el nuevo siempre ven el mismo stock.
 
 **8. ¿Qué pasa si dos usuarios sacan el mismo producto a la vez?**
-`porCuenta()` bloquea la fila del producto dentro de la transacción (`WITH LOCK`). El segundo espera, ve el stock actualizado y, si no alcanza, recibe 422.
+La fila del producto se bloquea dentro de la transacción (`WITH LOCK`). Si otro usuario cambia el mismo producto al mismo tiempo, Firebird rechaza la segunda operación y no guarda nada de ella. La pantalla conserva la lista y el usuario vuelve a intentar, ya con el stock actualizado. Así no se descuenta dos veces el mismo stock.
 
 **9. ¿Por qué la tercera fila del traslado tiene `CANTIDAD` NULL y no 0?**
 Así está en el Excel. Con NULL el trigger solo recalcula el monto y no toca el stock; esa fila registra la diferencia de valor entre origen y destino.
