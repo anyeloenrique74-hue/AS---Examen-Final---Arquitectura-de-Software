@@ -38,7 +38,7 @@ class FirebirdTest extends TestCase
             {
                 $this->sql[] = $query;
                 $query = preg_replace('/^SELECT FIRST (\d+) (.*)$/s', 'SELECT $2 LIMIT $1', $query);
-                $query = preg_replace('/(\w+) CONTAINING \?/', "$1 LIKE '%' || ? || '%'", $query);
+                $query = preg_replace('/(\w+) CONTAINING (?:CAST\(\? AS VARCHAR\(\d+\)\)|\?)/', "$1 LIKE '%' || ? || '%'", $query);
                 $query = str_replace(' WITH LOCK', '', $query);
                 $query = str_replace('DATEADD(1 DAY TO CAST(? AS DATE))', "date(?, '+1 day')", $query);
                 $query = str_replace(
@@ -129,7 +129,7 @@ class FirebirdTest extends TestCase
 
         $sql = end($this->pdo->sql);
         $this->assertStringStartsWith('SELECT FIRST 100', $sql);
-        $this->assertSame(2, substr_count($sql, 'DETALLE CONTAINING ?'));
+        $this->assertSame(2, substr_count($sql, 'DETALLE CONTAINING'));
         $this->assertStringNotContainsStringIgnoringCase('ajinomen', $sql, 'Las palabras deben ir como parámetros.');
     }
 
