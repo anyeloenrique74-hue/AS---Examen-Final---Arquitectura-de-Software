@@ -40,12 +40,12 @@ Se necesita PHP 8.3 o superior, Composer y Git. Con Laragon, usen su terminal.
 
 ### Qué está hecho y qué falta
 
-La base común está terminada y probada, pero **el sistema todavía no está completo**. Así quedó al subir la base:
+La base común está terminada y probada, pero **el sistema todavía no está completo**. Avance al 17 de diciembre:
 
 | Parte | Ya está | Falta |
 |---|---|---|
 | Base común | Estructura por capas, contratos, datos de prueba en memoria, 6 pruebas y `subir.php` | Nada |
-| Darikson | Búsqueda de productos y almacenes, provisionales. En local entra solo como `ADMIN`, sin clave | Login, cifrado, roles y reporte |
+| Darikson | Login con la clave del sistema anterior, roles, búsqueda de productos, almacenes, reporte y mensajes en español | Probarlo con usuarios reales cuando esté la conexión a Firebird |
 | Geraldine | Las rutas responden "guardado", pero **no guardan nada** | Entradas, salidas y traslados reales |
 | Andrea | Los dos scripts SQL, probados en una copia de la base | Conexión a Firebird y sus cuatro repositorios |
 | Nicol | Plantilla y página de inicio mínimas | Todas las pantallas |
@@ -191,20 +191,20 @@ Todo archivo de la base que no tenga otro dueño
 
 **Tareas:**
 
-- [ ] **`CifradoLegacy`**: pasa `docs/legacy/cifrado.pas` a PHP, con los métodos estáticos `encriptar()` y `desencriptar()`. Son 79 caracteres con equivalencia única; los demás quedan igual. Usa `strtr()` con un arreglo.
-- [ ] **`AccesoServicio::entrar(string $nick, string $clave): ?array`**: devuelve `nick`, `nombre` y `rol`, o `null`. Cifra lo que escribió el usuario y lo compara con la clave guardada usando `hash_equals()`. No la pases a bcrypt ni la modifiques, porque el sistema anterior dejaría de reconocerla.
-- [ ] **Login y salida**: al entrar, regenera la sesión; al salir, invalídala. Limita los intentos con `throttle:10,1`. Si falla, muestra un solo mensaje: "Usuario o clave incorrectos".
-- [ ] **`VerificarRol`**: quita el ingreso automático provisional. Sin sesión, redirige a `/login` (o responde 401 si pide JSON). Con un rol no permitido, responde 403.
-- [ ] Solo entran `ADMIN` y `ALMACEN`. Un `VENDEDOR` con clave correcta recibe: "Tu usuario no tiene acceso al sistema web".
-- [ ] **Productos y almacenes**: mueve las consultas provisionales a controladores. Separa el texto por `;`, quita espacios y descarta partes vacías.
-- [ ] **Reporte de movimientos por fechas**, solo para `ADMIN`: `NOREG`, fecha, detalle, cuenta, cantidad, monto, usuario y `DUAL`. Por defecto, los últimos 30 días.
-- [ ] Las vistas extienden `layouts.app` y usan `@section('titulo')`, `@section('contenido')` y `@push('scripts')`.
+- [x] **`CifradoLegacy`**: pasa `docs/legacy/cifrado.pas` a PHP, con los métodos estáticos `encriptar()` y `desencriptar()`. Son 79 caracteres con equivalencia única; los demás quedan igual. Usa `strtr()` con un arreglo.
+- [x] **`AccesoServicio::entrar(string $nick, string $clave): ?array`**: devuelve `nick`, `nombre` y `rol`, o `null`. Cifra lo que escribió el usuario y lo compara con la clave guardada usando `hash_equals()`. No la pases a bcrypt ni la modifiques, porque el sistema anterior dejaría de reconocerla.
+- [x] **Login y salida**: al entrar, regenera la sesión; al salir, invalídala. Limita los intentos con `throttle:10,1`. Si falla, muestra un solo mensaje: "Usuario o clave incorrectos".
+- [x] **`VerificarRol`**: quita el ingreso automático provisional. Sin sesión, redirige a `/login` (o responde 401 si pide JSON). Con un rol no permitido, responde 403.
+- [x] Solo entran `ADMIN` y `ALMACEN`. Un `VENDEDOR` con clave correcta recibe: "Tu usuario no tiene acceso al sistema web".
+- [x] **Productos y almacenes**: mueve las consultas provisionales a controladores. Separa el texto por `;`, quita espacios y descarta partes vacías.
+- [x] **Reporte de movimientos por fechas**, solo para `ADMIN`: `NOREG`, fecha, detalle, cuenta, cantidad, monto, usuario y `DUAL`. Por defecto, los últimos 30 días.
+- [x] Las vistas extienden `layouts.app` y usan `@section('titulo')`, `@section('contenido')` y `@push('scripts')`.
 
 **Terminado cuando:**
 
-- [ ] `encriptar('almacen1')` da `6h76:L;j` y `desencriptar` lo devuelve.
-- [ ] Entran `ADMIN` y `ALMACEN`; `VENDEDOR` y una clave errónea, no.
-- [ ] `ALMACEN` recibe 403 en el reporte, y sin sesión todo lleva al login.
+- [x] `encriptar('almacen1')` da `6h76:L;j` y `desencriptar` lo devuelve.
+- [x] Entran `ADMIN` y `ALMACEN`; `VENDEDOR` y una clave errónea, no.
+- [x] `ALMACEN` recibe 403 en el reporte, y sin sesión todo lleva al login.
 
 ### Geraldine: Laravel B (entradas, salidas y traslados)
 

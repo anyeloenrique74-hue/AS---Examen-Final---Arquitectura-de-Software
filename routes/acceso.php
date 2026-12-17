@@ -1,17 +1,20 @@
 <?php
 
-// PROVISIONAL: Darikson lo reemplaza por completo.
-// Deja funcionando las consultas para que el frontend no espere.
-
-use App\Contratos\AlmacenRepositorio;
-use App\Contratos\ProductoRepositorio;
-use Illuminate\Http\Request;
+use App\Http\Controllers\AccesoController;
+use App\Http\Controllers\AlmacenController;
+use App\Http\Controllers\ProductoController;
+use App\Http\Controllers\ReporteController;
 use Illuminate\Support\Facades\Route;
 
+Route::get('/login', [AccesoController::class, 'formulario'])->name('login');
+Route::post('/login', [AccesoController::class, 'entrar'])->middleware('throttle:10,1');
+Route::post('/logout', [AccesoController::class, 'salir'])->name('logout');
+
 Route::middleware('rol:ADMIN,ALMACEN')->group(function () {
-    Route::get('/datos/productos', fn (Request $request, ProductoRepositorio $productos) => $productos->buscar(
-        (string) $request->query('almacen', '20801'),
-        array_values(array_filter(array_map('trim', explode(';', (string) $request->query('q', ''))))),
-    ));
-    Route::get('/datos/almacenes', fn (AlmacenRepositorio $almacenes) => $almacenes->listar());
+    Route::get('/datos/productos', [ProductoController::class, 'buscar']);
+    Route::get('/datos/almacenes', [AlmacenController::class, 'listar']);
+});
+
+Route::middleware('rol:ADMIN')->group(function () {
+    Route::get('/reportes/movimientos', [ReporteController::class, 'movimientos']);
 });

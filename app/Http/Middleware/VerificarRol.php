@@ -6,19 +6,27 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-/**
- * PROVISIONAL: Darikson lo reemplaza por completo.
- * En local entra solo como ADMIN, para que nadie espere al login.
- */
+/** Uso en las rutas: ->middleware('rol:ADMIN,ALMACEN') */
 class VerificarRol
 {
     public function handle(Request $request, Closure $next, string ...$roles): Response
     {
-        if (app()->environment('local') && ! session()->has('rol')) {
-            session(['nick' => 'ADMIN', 'nombre' => 'Modo provisional', 'rol' => 'ADMIN']);
-        }
-        abort_unless(in_array(session('rol'), $roles, true), 403);
+        $sesion = $request->session();
 
-        return $next($request);
+        if (! $sesion->has('nick') || ! $sesion->has('rol')) {
+            if ($request->expectsJson() || $request->is('datos/*')) {
+                abort(401, 'Tu sesión terminó. Vuelve a iniciar sesión.');
+            }
+
+            return redirect()->guest('/login');
+        }
+
+        abort_unless(in_array($sesion->get('rol'), $roles, true), 403, 'Tu usuario no tiene permiso para esta opción.');
+
+        $respuesta = $next($request);
+        // Evita que el botón "atrás" muestre datos después de cerrar sesión.
+        $respuesta->headers->set('Cache-Control', 'no-store, private');
+
+        return $respuesta;
     }
 }

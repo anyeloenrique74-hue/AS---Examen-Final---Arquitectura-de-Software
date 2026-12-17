@@ -18,9 +18,13 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias(['rol' => VerificarRol::class]);
+        // La clave se compara tal como se escribió, incluso con espacios.
+        $middleware->trimStrings(except: ['clave']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('datos/*') || $request->expectsJson(),
         );
+        // La clave nunca queda guardada en la sesión cuando falla un formulario.
+        $exceptions->dontFlash(['clave']);
     })->create();
