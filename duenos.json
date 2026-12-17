@@ -1,0 +1,43 @@
+{
+    "andrea": [
+        "app/Infraestructura/Firebird/*",
+        "app/Console/Commands/*",
+        "database/firebird/*",
+        "docs/BASE_DE_DATOS.md"
+    ],
+    "nicol": [
+        "routes/pantallas.php",
+        "resources/views/layouts/*",
+        "resources/views/inicio.blade.php",
+        "resources/views/movimientos.blade.php",
+        "resources/views/traslados.blade.php",
+        "resources/views/almacenes.blade.php",
+        "resources/views/componentes/*",
+        "public/css/*",
+        "public/js/*",
+        "public/img/*"
+    ],
+    "geraldine": [
+        "routes/movimientos.php",
+        "app/Dominio/ArmadorMovimiento.php",
+        "app/Dominio/ArmadorTraslado.php",
+        "app/Dominio/StockInsuficiente.php",
+        "app/Servicios/MovimientoServicio.php",
+        "app/Servicios/TrasladoServicio.php",
+        "app/Http/Controllers/MovimientoController.php",
+        "app/Http/Controllers/TrasladoController.php",
+        "app/Http/Requests/*"
+    ],
+    "zahir": [
+        "tests/Unit/*",
+        "tests/Feature/Acceso*",
+        "tests/Feature/Movimiento*",
+        "tests/Feature/Traslado*",
+        "tests/Feature/Consultas*",
+        "README.md",
+        "docs/ARQUITECTURA.md",
+        "docs/COMPARACION_REGISTROS.md",
+        "docs/SUSTENTACION.md",
+        "docs/capturas/*"
+    ]
+}
