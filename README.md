@@ -68,20 +68,6 @@ Comprueban el cifrado, el acceso por roles, el buscador, y que la salida y el tr
 
 Con Firebird se usan los usuarios reales de `FBUSERSV4`, con su misma clave.
 
-## Capturas
-
-Las capturas están en [`docs/capturas/`](docs/capturas/):
-
-| Pantalla | Archivo |
-|---|---|
-| Login | `docs/capturas/login.png` |
-| Entradas y salidas | `docs/capturas/movimientos.png` |
-| Traslados | `docs/capturas/traslados.png` |
-| Almacenes | `docs/capturas/almacenes.png` |
-| Reporte de movimientos | `docs/capturas/reporte.png` |
-| Vista en celular | `docs/capturas/celular.png` |
-| Pruebas en verde | `docs/capturas/pruebas.png` |
-
 ## Documentación
 
 - [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md): comparación de arquitecturas, decisión, consecuencias y despliegue.
