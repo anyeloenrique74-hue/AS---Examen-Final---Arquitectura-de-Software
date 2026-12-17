@@ -3,7 +3,7 @@
 window.Buscador = (() => {
     'use strict';
 
-    const { crear, pedir, almacenes, llenarAlmacenes, cantidad, monto } = window.Inventario;
+    const { crear, icono, boton: crearBoton, chipStock, pedir, almacenes, llenarAlmacenes, cantidad, monto } = window.Inventario;
 
     const ventana = document.getElementById('buscador');
     if (!ventana) return null;
@@ -28,31 +28,30 @@ window.Buscador = (() => {
     }
 
     function mostrarError(mensaje) {
-        estado.textContent = mensaje;
+        estado.replaceChildren(icono('error'), document.createTextNode(mensaje));
         estado.className = 'estado aviso aviso--error';
     }
 
     function filaProducto(producto) {
         const fila = crear('tr');
-        if (Number(producto.stock) <= 0) fila.classList.add('sin-stock');
-
         const celda = (titulo, valor, clase = '') => {
             const td = crear('td', clase, valor);
             td.dataset.titulo = titulo;
             return td;
         };
+        const stock = celda('Stock', null);
+        stock.append(chipStock(producto.stock));
         fila.append(
-            celda('Descripción', producto.descripcion),
+            celda('Descripción', producto.descripcion, 'tabla__principal'),
             celda('Código', producto.codigo, 'corto'),
             celda('Precio', monto(producto.pu), 'numero'),
-            celda('Stock', cantidad(producto.stock), 'numero'),
+            stock,
             celda('Unidad', producto.unidad),
         );
 
         const accion = crear('td', 'tabla__accion');
-        const boton = crear('button', 'boton boton--primario', 'Elegir');
-        boton.type = 'button';
-        boton.setAttribute('aria-label', `Elegir ${producto.descripcion}, stock ${cantidad(producto.stock)}`);
+        const boton = crearBoton('Elegir', 'check', 'boton boton--chico');
+        boton.setAttribute('aria-label', `Elegir ${producto.descripcion}, stock ${cantidad(producto.stock)} ${producto.unidad}`);
         boton.addEventListener('click', () => elegir(producto));
         accion.append(boton);
         fila.append(accion);

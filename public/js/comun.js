@@ -12,6 +12,39 @@ window.Inventario = (() => {
         return elemento;
     }
 
+    /** Ícono del sprite de la plantilla. Es decorativo: el texto del botón o aviso ya lo explica. */
+    function icono(nombre) {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('class', 'icono');
+        svg.setAttribute('aria-hidden', 'true');
+        svg.setAttribute('focusable', 'false');
+        const uso = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+        uso.setAttribute('href', `#i-${nombre}`);
+        svg.append(uso);
+        return svg;
+    }
+
+    /** Botón con ícono y texto. */
+    function boton(texto, nombreIcono, clase = 'boton') {
+        const elemento = crear('button', clase);
+        elemento.type = 'button';
+        if (nombreIcono) elemento.append(icono(nombreIcono));
+        elemento.append(document.createTextNode(texto));
+        return elemento;
+    }
+
+    /** Etiqueta pequeña con un dato. tipo: '', exito, error o aviso. */
+    function chip(texto, tipo = '') {
+        return crear('span', tipo ? `chip chip--${tipo}` : 'chip', texto);
+    }
+
+    /** Chip de stock: verde si hay, rojo si no hay. */
+    function chipStock(stock, unidad = '') {
+        const valor = Number(stock);
+        if (valor <= 0) return chip('Sin stock', 'error');
+        return chip(`Stock ${cantidad(valor)}${unidad ? ` ${unidad}` : ''}`, 'exito');
+    }
+
     /** Convierte lo escrito en un número. Acepta coma o punto decimal. Devuelve NaN si no es válido. */
     function leerNumero(texto) {
         const limpio = String(texto ?? '').trim().replace(/\s/g, '').replace(',', '.');
@@ -112,28 +145,33 @@ window.Inventario = (() => {
         }
     }
 
+    const ICONOS_AVISO = { exito: 'exito', error: 'error', advertencia: 'advertencia', info: 'info' };
+
     /**
-     * Muestra un aviso en el contenedor. tipo: exito, error o info.
-     * Si el resultado es de sesión vencida, agrega el enlace para volver a entrar.
+     * Muestra un aviso en el contenedor. tipo: exito, error, advertencia o info.
+     * titulo es opcional y va en negrita. Si la sesión venció, agrega el enlace para volver a entrar.
      */
-    function avisar(contenedor, tipo, mensaje, { errores = [], sesion = false, enfocar = false } = {}) {
+    function avisar(contenedor, tipo, mensaje, { titulo = '', errores = [], sesion = false, enfocar = false } = {}) {
         contenedor.replaceChildren();
         contenedor.className = `aviso aviso--${tipo}`;
         if (!mensaje) return;
 
-        contenedor.append(crear('p', '', mensaje));
+        const cuerpo = crear('div', 'aviso__cuerpo');
+        if (titulo) cuerpo.append(crear('p', 'aviso__titulo', titulo));
+        cuerpo.append(crear('p', '', mensaje));
         if (errores.length) {
             const lista = crear('ul');
             errores.forEach((texto) => lista.append(crear('li', '', texto)));
-            contenedor.append(lista);
+            cuerpo.append(lista);
         }
         if (sesion) {
             const parrafo = crear('p');
             const enlace = crear('a', '', 'Volver a entrar');
             enlace.href = ruta('login');
             parrafo.append(enlace);
-            contenedor.append(parrafo);
+            cuerpo.append(parrafo);
         }
+        contenedor.append(icono(ICONOS_AVISO[tipo] ?? 'info'), cuerpo);
         if (enfocar) {
             contenedor.tabIndex = -1;
             contenedor.focus();
@@ -145,29 +183,54 @@ window.Inventario = (() => {
         contenedor.className = 'aviso';
     }
 
-    /** Marca en rojo los campos que el servidor rechazó, según su atributo name. */
-    function marcarCampos(formulario, campos = {}) {
-        formulario.querySelectorAll('[aria-invalid="true"]').forEach((campo) => campo.removeAttribute('aria-invalid'));
-        Object.keys(campos).forEach((nombre) => {
-            const campo = formulario.querySelector(`[name="${CSS.escape(nombre)}"]`);
-            if (campo) campo.setAttribute('aria-invalid', 'true');
-        });
+    /**
+     * Muestra el error junto al campo: lo marca en rojo y escribe el texto en el elemento
+     * con id "<id del campo>-error", que el campo ya nombra en aria-describedby.
+     */
+    function errorEnCampo(campo, mensaje) {
+        if (!campo) return;
+        const lugar = document.getElementById(`${campo.id}-error`);
+        // aria-invalid solo vale en campos; un botón lleva el error solo en el texto que describe.
+        if (campo.matches('input, select, textarea')) {
+            if (mensaje) campo.setAttribute('aria-invalid', 'true');
+            else campo.removeAttribute('aria-invalid');
+        }
+        if (lugar) {
+            lugar.replaceChildren();
+            if (mensaje) lugar.append(icono('error'), document.createTextNode(mensaje));
+        }
     }
 
-    /** Desactiva el botón mientras dura la tarea y le cambia el texto. */
-    async function mientras(boton, textoOcupado, tarea) {
-        const texto = boton.textContent;
-        boton.disabled = true;
-        boton.setAttribute('aria-busy', 'true');
-        boton.textContent = textoOcupado;
+    /** Marca los campos que el servidor rechazó, según su atributo name, con su mensaje al lado. */
+    function marcarCampos(formulario, campos = {}) {
+        formulario.querySelectorAll('[aria-invalid="true"]').forEach((campo) => errorEnCampo(campo, ''));
+        let primero = null;
+        Object.entries(campos).forEach(([nombre, mensajes]) => {
+            const campo = formulario.querySelector(`[name="${CSS.escape(nombre)}"]`);
+            if (!campo) return;
+            errorEnCampo(campo, [].concat(mensajes)[0] ?? 'Revisa este dato.');
+            primero ??= campo;
+        });
+        return primero;
+    }
+
+    /** Desactiva el botón mientras dura la tarea y muestra un indicador de espera. */
+    async function mientras(elemento, textoOcupado, tarea) {
+        const contenido = [...elemento.childNodes];
+        elemento.disabled = true;
+        elemento.setAttribute('aria-busy', 'true');
+        elemento.replaceChildren(crear('span', 'girando'), document.createTextNode(textoOcupado));
         try {
             return await tarea();
         } finally {
-            boton.disabled = false;
-            boton.removeAttribute('aria-busy');
-            boton.textContent = texto;
+            elemento.disabled = false;
+            elemento.removeAttribute('aria-busy');
+            elemento.replaceChildren(...contenido);
         }
     }
+
+    /** Pide confirmación antes de una acción que no se puede deshacer. */
+    const confirmar = (pregunta) => window.confirm(pregunta);
 
     let almacenesPedidos = null;
 
@@ -218,7 +281,7 @@ window.Inventario = (() => {
     iniciarMenu();
 
     return {
-        crear, ruta, leerNumero, validarCantidad, redondear, cantidad, monto,
+        crear, icono, boton, chip, chipStock, confirmar, errorEnCampo, ruta, leerNumero, validarCantidad, redondear, cantidad, monto,
         pedir, avisar, limpiarAviso, marcarCampos, mientras, almacenes, llenarAlmacenes, nombreAlmacen,
     };
 })();

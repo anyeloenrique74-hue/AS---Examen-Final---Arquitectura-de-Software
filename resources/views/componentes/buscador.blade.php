@@ -1,8 +1,11 @@
 {{-- Buscador de productos, como "Busca Producto" del sistema anterior. Se abre con Buscador.abrir({...}). --}}
-<dialog class="buscador" id="buscador" aria-labelledby="buscador-titulo">
+<dialog class="buscador" id="buscador" aria-labelledby="buscador-titulo" aria-describedby="buscador-ayuda">
     <div class="buscador__cabeza">
         <h2 id="buscador-titulo">Buscar producto</h2>
-        <button type="button" class="boton boton--claro" id="buscador-cerrar">Cerrar</button>
+        <button type="button" class="boton boton--suave boton--chico" id="buscador-cerrar">
+            <svg class="icono" aria-hidden="true"><use href="#i-cerrar"/></svg>
+            Cancelar
+        </button>
     </div>
 
     <form class="buscador__filtros" id="buscador-formulario" role="search" novalidate>
@@ -12,15 +15,20 @@
                 <select id="buscador-almacen" name="almacen"></select>
             </div>
             <div class="campo">
-                <label for="buscador-texto">Buscar</label>
+                <label for="buscador-texto">Nombre o código</label>
                 <div class="buscador__texto">
                     <input id="buscador-texto" name="q" type="search" maxlength="100" autocomplete="off"
                            spellcheck="false" enterkeyhint="search" aria-describedby="buscador-ayuda">
-                    <button type="submit" class="boton boton--primario">Buscar</button>
+                    <button type="submit" class="boton boton--primario" aria-label="Buscar">
+                        <svg class="icono" aria-hidden="true"><use href="#i-buscar"/></svg>
+                        <span class="buscador__boton-texto">Buscar</span>
+                    </button>
                 </div>
-                <span class="campo__nota" id="buscador-ayuda">Separa las palabras con punto y coma: ajinomen;gallina</span>
             </div>
         </div>
+        <p class="campo__nota" id="buscador-ayuda">
+            Separa las palabras con punto y coma (;). Por ejemplo, <strong>ajinomen;picante</strong> muestra solo los productos que tienen las dos palabras.
+        </p>
     </form>
 
     <div class="buscador__cuerpo">
@@ -32,7 +40,7 @@
                     <th scope="col">Descripción</th>
                     <th scope="col">Código</th>
                     <th scope="col" class="numero">Precio</th>
-                    <th scope="col" class="numero">Stock</th>
+                    <th scope="col">Stock</th>
                     <th scope="col">Unidad</th>
                     <th scope="col"><span class="visualmente-oculto">Acción</span></th>
                 </tr>

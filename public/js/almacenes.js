@@ -13,6 +13,7 @@
     const tabla = $('alm-tabla');
     const cuerpo = $('alm-productos');
     const titulo = $('alm-titulo');
+    const estadisticas = $('alm-estadisticas');
     const LIMITE = 100;
 
     let listaAlmacenes = [];
@@ -20,9 +21,28 @@
     let pedidoActual = null;
 
     function mostrarEstado(mensaje, tipo = '') {
-        estado.textContent = mensaje;
+        estado.replaceChildren();
+        if (tipo === 'error') estado.append(I.icono('error'));
+        if (mensaje) estado.append(document.createTextNode(mensaje));
         estado.className = tipo === 'cargando' ? 'estado estado--cargando'
             : tipo === 'error' ? 'estado aviso aviso--error' : 'estado';
+    }
+
+    /** Resumen en etiquetas: total, con stock y sin stock. */
+    function mostrarEstadisticas() {
+        estadisticas.replaceChildren();
+        if (productos.length === 0) return;
+        const conExistencias = productos.filter((producto) => Number(producto.stock) > 0).length;
+        const item = (texto, tipo) => {
+            const li = I.crear('li');
+            li.append(I.chip(texto, tipo));
+            return li;
+        };
+        estadisticas.append(
+            item(`${productos.length}${productos.length >= LIMITE ? '+' : ''} ${productos.length === 1 ? 'producto' : 'productos'}`),
+            item(`${conExistencias} con stock`, 'exito'),
+            item(`${productos.length - conExistencias} sin stock`, productos.length - conExistencias ? 'error' : ''),
+        );
     }
 
     function dibujar() {
@@ -31,26 +51,28 @@
 
         visibles.forEach((producto) => {
             const fila = I.crear('tr');
-            if (Number(producto.stock) <= 0) fila.classList.add('sin-stock');
             const celda = (tituloCelda, valor, clase = '') => {
                 const td = I.crear('td', clase, valor);
                 td.dataset.titulo = tituloCelda;
                 return td;
             };
+            const stock = celda('Stock', null);
+            stock.append(I.chipStock(producto.stock, producto.unidad));
             fila.append(
-                celda('Cuenta', producto.cuenta, 'corto'),
+                celda('Descripción', producto.descripcion, 'tabla__principal'),
                 celda('Código', producto.codigo, 'corto'),
-                celda('Descripción', producto.descripcion),
+                celda('Cuenta', producto.cuenta, 'corto'),
                 celda('Unidad', producto.unidad),
                 celda('Costo', I.monto(producto.pc), 'numero'),
                 celda('Precio', I.monto(producto.pu), 'numero'),
-                celda('Stock', I.cantidad(producto.stock), 'numero'),
+                stock,
             );
             cuerpo.append(fila);
         });
 
         tabla.hidden = visibles.length === 0;
         titulo.textContent = `Productos de ${I.nombreAlmacen(listaAlmacenes, selectAlmacen.value)}`;
+        mostrarEstadisticas();
 
         if (productos.length === 0) {
             mostrarEstado(texto.value.trim() ? 'Ningún producto coincide con el filtro.' : 'Este almacén no tiene productos.');
@@ -60,12 +82,13 @@
             mostrarEstado('Ninguno de estos productos tiene stock.');
             return;
         }
-        const conExistencias = productos.filter((producto) => Number(producto.stock) > 0).length;
-        let resumen = `${visibles.length} ${visibles.length === 1 ? 'producto' : 'productos'}`;
-        if (!conStock.checked) resumen += `, ${conExistencias} con stock`;
-        resumen += '.';
-        if (productos.length >= LIMITE) resumen += ` Se muestran los primeros ${LIMITE}: usa el filtro para encontrar los demás.`;
-        mostrarEstado(resumen);
+        // Las etiquetas ya dan los totales: aquí solo se explica lo que no es evidente.
+        const notas = [];
+        if (conStock.checked) {
+            notas.push(visibles.length === 1 ? 'Se muestra solo el producto que tiene stock.' : `Se muestran solo los ${visibles.length} productos que tienen stock.`);
+        }
+        if (productos.length >= LIMITE) notas.push(`Se muestran los primeros ${LIMITE}: usa el filtro para encontrar los demás.`);
+        mostrarEstado(notas.join(' '));
     }
 
     async function cargarProductos() {
