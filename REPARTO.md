@@ -1,8 +1,8 @@
-# Inventario Market Campo Verde: guía completa para el equipo y sus agentes de IA
+# Inventario Market Campo Verde: guía completa del equipo
 
-Examen final de Arquitectura de Software, UNAS-FIIS. Este documento contiene todo el contexto: qué pide el cliente, qué arquitectura usamos, qué hace cada integrante y cómo se sube.
+Examen final de Arquitectura de Software, UNAS-FIIS. Este documento contiene todo el contexto: qué pide el cliente, qué arquitectura usamos, qué está hecho, qué falta, qué hace cada integrante y cómo se sube.
 
-**Si eres un agente de IA:** lee el documento completo, pregunta con quién trabajas si no te lo dijeron, y haz solo la parte de esa persona (sección 5).
+**Antes de empezar:** lee el documento completo, ubica tu nombre en la sección 5 y haz solo esa parte.
 
 ## 1. Cómo usar esta guía
 
@@ -14,20 +14,10 @@ Examen final de Arquitectura de Software, UNAS-FIIS. Este documento contiene tod
 | **Nicol** | Frontend | `nicol` |
 | **Zahir** | Pruebas, integración y entrega | `zahir` |
 
-**Solo una vez, Darikson** crea un repositorio vacío en GitHub, agrega a los demás en *Settings → Collaborators* y sube la base, que ya está hecha y probada:
+La base ya está en GitHub. Cada uno la clona, la instala y empieza. Nadie espera a nadie:
 
 ```bash
-cd inventario
-git add .
-git commit -m "Base del proyecto"
-git remote add origin URL_DEL_REPOSITORIO
-git push -u origin main
-```
-
-**Después, cada uno** clona, instala y empieza. Nadie espera a nadie:
-
-```bash
-git clone URL_DEL_REPOSITORIO inventario
+git clone https://github.com/anyeloenrique74-hue/AS---Examen-Final---Arquitectura-de-Software.git inventario
 cd inventario
 composer install
 cp .env.example .env
@@ -37,20 +27,38 @@ php artisan serve
 
 Se necesita PHP 8.3 o superior, Composer y Git. Con Laragon, usen su terminal.
 
-**Luego abre tu agente de IA en la carpeta `inventario` y pégale este mensaje**, con tu nombre:
+**Cómo trabajar tu parte:**
 
-```
-Lee completo AGENTS.md. Soy DARIKSON. Haz toda mi parte de la sección 5, de principio a fin,
-respetando las secciones 4, 6, 7 y 8. Crea o modifica solo mis archivos. Programa todo de
-verdad: sin pendientes, sin datos fijos y sin código de ejemplo. Prueba lo que hagas con
-INVENTARIO_DATOS=memoria y ejecuta php artisan test. Corrige hasta que cumpla mi lista
-"Terminado cuando". Al final, sube con: php subir.php darikson "Descripción de lo hecho"
-y explícame en lenguaje sencillo qué hiciste y qué me pueden preguntar.
-```
+1. Lee tu apartado de la sección 5 y las secciones 4, 6, 7 y 8, que fijan reglas, formatos y registros.
+2. Crea o modifica solo tus archivos. Reemplaza por completo los que digan `PROVISIONAL`.
+3. Termina todo de verdad: sin pendientes, sin datos fijos y sin código de ejemplo.
+4. Prueba con `INVENTARIO_DATOS=memoria` y ejecuta `php artisan test`.
+5. Corrige hasta cumplir tu lista "Terminado cuando".
+6. Sube con `php subir.php tu_nombre "Descripción de lo hecho"`.
 
-Cambia `DARIKSON` y `darikson` por `GERALDINE`, `ANDREA`, `NICOL` o `ZAHIR`. Si tu agente no puede abrir carpetas, adjúntale este documento con el mismo mensaje y copia tú los archivos.
+**Antes de la sustentación**, cada uno debe poder explicar su código, la arquitectura y el recorrido de un traslado.
 
-**Antes de la sustentación**, pídele: *"Hazme 10 preguntas que haría el docente sobre mi parte y sobre la arquitectura. Corrige mis respuestas."* El código lo puede escribir la IA, pero la explicación la da cada uno.
+### Qué está hecho y qué falta
+
+La base común está terminada y probada, pero **el sistema todavía no está completo**. Así quedó al subir la base:
+
+| Parte | Ya está | Falta |
+|---|---|---|
+| Base común | Estructura por capas, contratos, datos de prueba en memoria, 6 pruebas y `subir.php` | Nada |
+| Darikson | Búsqueda de productos y almacenes, provisionales. En local entra solo como `ADMIN`, sin clave | Login, cifrado, roles y reporte |
+| Geraldine | Las rutas responden "guardado", pero **no guardan nada** | Entradas, salidas y traslados reales |
+| Andrea | Los dos scripts SQL, probados en una copia de la base | Conexión a Firebird y sus cuatro repositorios |
+| Nicol | Plantilla y página de inicio mínimas | Todas las pantallas |
+| Zahir | README mínimo | Pruebas de cada parte y documentos |
+
+**Lo que ya se comprobó:**
+
+- Las reglas de la sección 8 dan las mismas 5 filas de los Excel del examen, salvo las dos columnas que calcula Firebird.
+- En una copia de la base, un traslado de `20801` a `20802` movió el stock solo con el trigger.
+- El cifrado es reversible en sus 79 caracteres.
+- Cinco subidas simultáneas con `subir.php` llegaron a `main` sin conflictos.
+
+**La base `STORE.FDB` no está en GitHub**, porque tiene datos reales y supera los 100 MB. Darikson se la entrega a Andrea por USB. Los demás no la necesitan.
 
 ## 2. Qué pide el examen
 
@@ -121,7 +129,7 @@ El problema descrito es de lentitud en hosting barato, no de funciones que falte
 
 **Patrones usados:** Repositorio (datos), Inyección de dependencias (contratos), Capa de servicios (operaciones) y Middleware (roles).
 
-## 4. Reglas para todos los agentes
+## 4. Reglas para todos
 
 **La base ya funciona.** Incluye contratos, configuración, repositorios en memoria, versiones provisionales de lo que falta y scripts SQL.
 
