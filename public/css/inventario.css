@@ -491,3 +491,6 @@ fieldset.panel > legend { padding: 0 .35rem; font-size: 1.15rem; font-weight: 70
         box-shadow: 0 12px 40px rgba(0, 0, 0, .25);
     }
 }
+
+/* El atributo hidden debe ganar a display: table de las pantallas grandes. */
+.tabla[hidden] { display: none; }
