@@ -76,12 +76,12 @@ Con Firebird se usan los usuarios reales de `FBUSERSV4`, con su misma clave.
 - [`docs/SUSTENTACION.md`](docs/SUSTENTACION.md): guion de la demostración y preguntas frecuentes.
 - [`REPARTO.md`](REPARTO.md): guía completa del equipo y reparto del trabajo.
 
-## Aporte de cada integrante
+## Integrantes y aporte
 
 | Integrante | Parte | Principales archivos |
 |---|---|---|
-| **Darikson** (responsable) | Acceso, roles, consultas y reporte | `CifradoLegacy`, `AccesoServicio`, `VerificarRol`, controladores de acceso, productos, almacenes y reporte |
-| **Geraldine** | Entradas, salidas y traslados | `ArmadorMovimiento`, `ArmadorTraslado`, `MovimientoServicio`, `TrasladoServicio` y sus controladores |
-| **Andrea** | Base de datos Firebird | Repositorios Firebird, `inventario:verificar`, scripts SQL, `docs/BASE_DE_DATOS.md` |
-| **Nicol** | Frontend | Plantilla, pantallas, buscador, CSS y JavaScript |
-| **Zahir** | Pruebas, integración y entrega | Pruebas en `tests/`, `README.md`, `ARQUITECTURA.md`, `COMPARACION_REGISTROS.md`, `SUSTENTACION.md` |
+| **Enrique Debarbiere, Darikson Anyelo** (responsable) | Acceso, roles, consultas y reporte | `CifradoLegacy`, `AccesoServicio`, `VerificarRol`, controladores de acceso, productos, almacenes y reporte |
+| **Díaz Guzmán, Nicole Geraldine** | Entradas, salidas y traslados | `ArmadorMovimiento`, `ArmadorTraslado`, `MovimientoServicio`, `TrasladoServicio` y sus controladores |
+| **Campos Flores, Elida Andrea** | Base de datos Firebird | Repositorios Firebird, `inventario:verificar`, scripts SQL, `docs/BASE_DE_DATOS.md` |
+| **Vasquez Serafin, Nicol Angely** | Frontend | Plantilla, pantallas, buscador, CSS y JavaScript |
+| **Flores Juanan, Zahir Kevin** | Pruebas, integración y entrega | Pruebas en `tests/`, `README.md`, `ARQUITECTURA.md`, `COMPARACION_REGISTROS.md`, `SUSTENTACION.md` |
